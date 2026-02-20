@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NSE Trading Assistant - Live Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    h1 { margin: 0 0 6px 0; font-size: 24px; }
+    .sub { color: #94a3b8; margin-bottom: 18px; }
+    .summary { display: grid; grid-template-columns: repeat(4, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .card { background: #1e293b; border-radius: 10px; padding: 12px; }
+    .label { font-size: 12px; color: #94a3b8; text-transform: uppercase; }
+    .value { font-size: 22px; margin-top: 6px; font-weight: bold; }
+    .suggestions { font-size: 14px; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 10px; overflow: hidden; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #334155; font-size: 14px; }
+    th { background: #334155; color: #f8fafc; }
+    tr:hover { background: #273449; }
+    .badge { padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .buy { background: rgba(34,197,94,0.15); color: #22c55e; }
+    .sell { background: rgba(239,68,68,0.15); color: #ef4444; }
+    .muted { color: #94a3b8; }
+    @media (max-width: 900px) {
+      .summary { grid-template-columns: repeat(2, minmax(140px, 1fr)); }
+      table { font-size: 12px; }
+      th, td { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📈 Live Signals Dashboard</h1>
+    <div class="sub">Auto refresh every 25s • Source: <code>/signals</code> • Last fetch: <span id="lastFetch">-</span></div>
+
+    <div class="summary">
+      <div class="card"><div class="label">Total Signals</div><div id="totalSignals" class="value">0</div></div>
+      <div class="card"><div class="label">Buy Count</div><div id="buyCount" class="value">0</div></div>
+      <div class="card"><div class="label">Sell Count</div><div id="sellCount" class="value">0</div></div>
+      <div class="card"><div class="label">Top 3 Suggestions</div><div id="topSuggestions" class="suggestions muted">No data yet</div></div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Symbol</th>
+          <th>Strategy</th>
+          <th>Direction</th>
+          <th>Entry</th>
+          <th>SL</th>
+          <th>Target</th>
+          <th>RR</th>
+          <th>Confidence</th>
+          <th>Note</th>
+          <th>Updated</th>
+        </tr>
+      </thead>
+      <tbody id="signalsBody">
+        <tr><td colspan="10" class="muted">Loading signals...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const REFRESH_MS = 25000;
+
+    function fmt(n, d = 2) {
+      return Number.isFinite(Number(n)) ? Number(n).toFixed(d) : '-';
+    }
+
+    function timeLabel(iso) {
+      if (!iso) return '-';
+      const dt = new Date(iso);
+      return Number.isNaN(dt.getTime()) ? iso : dt.toLocaleString();
+    }
+
+    function render(data) {
+      const signals = Array.isArray(data?.signals) ? data.signals : [];
+      const buy = signals.filter(s => (s.direction || '').toUpperCase() === 'BUY').length;
+      const sell = signals.filter(s => (s.direction || '').toUpperCase() === 'SELL').length;
+
+      document.getElementById('totalSignals').textContent = signals.length;
+      document.getElementById('buyCount').textContent = buy;
+      document.getElementById('sellCount').textContent = sell;
+
+      const top3 = signals.slice(0, 3).map(s => `${s.symbol} ${s.direction} (${fmt(s.confidence, 1)}%)`);
+      document.getElementById('topSuggestions').textContent = top3.length ? top3.join(' • ') : 'No suggestions';
+
+      const body = document.getElementById('signalsBody');
+      if (!signals.length) {
+        body.innerHTML = '<tr><td colspan="10" class="muted">No signals available right now.</td></tr>';
+      } else {
+        body.innerHTML = signals.map(s => {
+          const dir = (s.direction || '').toUpperCase();
+          const badge = `<span class="badge ${dir === 'BUY' ? 'buy' : 'sell'}">${dir || '-'}</span>`;
+          return `<tr>
+            <td>${s.symbol || '-'}</td>
+            <td>${s.strategy || '-'}</td>
+            <td>${badge}</td>
+            <td>${fmt(s.entry)}</td>
+            <td>${fmt(s.stop_loss)}</td>
+            <td>${fmt(s.target)}</td>
+            <td>${fmt(s.rr)}</td>
+            <td>${fmt(s.confidence, 1)}%</td>
+            <td>${s.note || '-'}</td>
+            <td>${timeLabel(s.updated_at)}</td>
+          </tr>`;
+        }).join('');
+      }
+
+      document.getElementById('lastFetch').textContent = new Date().toLocaleString();
+    }
+
+    async function refreshSignals() {
+      try {
+        const res = await fetch('/signals');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        render(data);
+      } catch (e) {
+        document.getElementById('signalsBody').innerHTML = `<tr><td colspan="10" class="muted">Failed to load data: ${e.message}</td></tr>`;
+      }
+    }
+
+    refreshSignals();
+    setInterval(refreshSignals, REFRESH_MS);
+  </script>
+</body>
+</html>
