@@ -1,0 +1,77 @@
+╔══════════════════════════════════════════════════════════════════════╗
+║                         SIMPLE FIX GUIDE                             ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+PROBLEM: You're seeing "Broker integration not available" error
+
+SOLUTION: Follow these 4 steps EXACTLY:
+
+───────────────────────────────────────────────────────────────────────
+
+STEP 1: Open Terminal
+
+───────────────────────────────────────────────────────────────────────
+
+STEP 2: Run these commands ONE BY ONE:
+
+cd /Users/aadityasinha/code/Dashboard/dashboard
+
+.venv/bin/pip install smartapi-python==1.4.8
+
+.venv/bin/pip install pyotp==2.9.0
+
+.venv/bin/pip install logzero==1.7.0
+
+.venv/bin/pip install python-dotenv==1.0.0
+
+───────────────────────────────────────────────────────────────────────
+
+STEP 3: Verify installation worked:
+
+.venv/bin/python3 VERIFY_FIX.py
+
+You should see "✅ ALL TESTS PASSED!"
+
+If you see any ❌, the packages didn't install correctly.
+
+───────────────────────────────────────────────────────────────────────
+
+STEP 4: Restart the server:
+
+If server is running, press Ctrl+C to stop it.
+
+Then start it again:
+
+.venv/bin/python3 -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+Wait for "Application startup complete"
+
+───────────────────────────────────────────────────────────────────────
+
+STEP 5: Test in browser:
+
+1. Open: http://127.0.0.1:8000/dashboard
+2. Hard refresh: Press Cmd+Shift+R (Mac) or Ctrl+Shift+R (Windows)
+3. Click "Connect Broker"
+4. The error should be GONE!
+
+───────────────────────────────────────────────────────────────────────
+
+STILL NOT WORKING?
+
+Tell me:
+1. What does VERIFY_FIX.py show? (run: .venv/bin/python3 VERIFY_FIX.py)
+2. Did you restart the server after installing?
+3. Did you hard refresh the browser?
+4. What exact error message do you see now?
+
+───────────────────────────────────────────────────────────────────────
+
+COMMON MISTAKES:
+
+❌ Not restarting server after installing packages
+❌ Not using .venv/bin/pip (using just "pip" instead)
+❌ Not refreshing browser after server restart
+❌ Virtual environment not activated
+
+───────────────────────────────────────────────────────────────────────

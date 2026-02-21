@@ -2,3 +2,10 @@
 __pycache__/
 *.pyc
 server.log
+.env
+*.swp
+*.swo
+*~
+.DS_Store
+backtest_results.txt
+today_signals.json

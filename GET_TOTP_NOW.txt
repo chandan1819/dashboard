@@ -1,0 +1,100 @@
+╔══════════════════════════════════════════════════════════════════════╗
+║              🔑 YOU NEED THE TOTP SECRET                            ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+WHAT YOU HAVE:
+
+✅ API Key: RxpKLJqx
+✅ Client ID: C206498
+✅ PIN: 1819
+❌ TOTP Secret: MISSING!
+
+═══════════════════════════════════════════════════════════════════════
+
+THE ISSUE:
+
+The UUID "3df80cc7-8586-482d-a19e-7befb037383e" is your API SECRET,
+NOT your TOTP SECRET.
+
+You need BOTH for authentication!
+
+═══════════════════════════════════════════════════════════════════════
+
+HOW TO GET TOTP SECRET:
+
+1. Open Angel Broking Mobile App
+2. Go to Settings → Security
+3. Find "TOTP" or "2FA" or "Authenticator"
+4. Enable TOTP (if not enabled)
+5. You'll see a QR code
+6. Below QR code: "Can't scan? Enter this key manually"
+7. Copy that key - that's your TOTP secret!
+
+═══════════════════════════════════════════════════════════════════════
+
+WHAT TOTP SECRET LOOKS LIKE:
+
+❌ NOT THIS (API Secret):
+   3df80cc7-8586-482d-a19e-7befb037383e
+
+✅ SHOULD LOOK LIKE THIS:
+   JBSWY3DPEHPK3PXP
+   MFRGGZDFMZTWQ2LK
+   GEZDGNBVGY3TQOJQ
+
+- Only uppercase letters (A-Z)
+- Only numbers 2-7
+- 16-32 characters long
+- No dashes, no lowercase
+
+═══════════════════════════════════════════════════════════════════════
+
+ONCE YOU HAVE IT:
+
+1. Edit test_auth.py:
+   TOTP_SECRET = "YOUR_TOTP_SECRET_HERE"
+
+2. Run test:
+   .venv/bin/python3 test_auth.py
+
+3. If it says "✅ SUCCESS!", use dashboard:
+   http://127.0.0.1:8000/dashboard
+
+4. Click "Connect Broker" and enter:
+   - API Key: RxpKLJqx
+   - Client Code: C206498
+   - Password: 1819
+   - TOTP Token: [YOUR_TOTP_SECRET]
+
+═══════════════════════════════════════════════════════════════════════
+
+IF YOU CAN'T FIND IT:
+
+Option 1: Disable and re-enable TOTP in mobile app
+Option 2: Call Angel Broking: 1800 209 9191
+Option 3: Check email for TOTP setup instructions
+
+═══════════════════════════════════════════════════════════════════════
+
+WHY YOU NEED IT:
+
+Angel Broking requires 2-factor authentication for security.
+The TOTP secret generates 6-digit codes that change every 30 seconds.
+
+Without it, authentication will always fail.
+
+═══════════════════════════════════════════════════════════════════════
+
+READ THIS:
+
+📄 CORRECT_CREDENTIALS.md - Complete guide
+📄 GET_TOTP_SECRET.md - Detailed TOTP instructions
+
+═══════════════════════════════════════════════════════════════════════
+
+SUMMARY:
+
+You have all credentials EXCEPT the TOTP secret.
+Get it from Angel Broking mobile app and you're done!
+
+═══════════════════════════════════════════════════════════════════════

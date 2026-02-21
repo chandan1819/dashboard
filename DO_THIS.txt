@@ -1,0 +1,44 @@
+╔══════════════════════════════════════════════════════════════════════╗
+║                    FIX THE ERROR - DO THIS NOW                       ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+STEP 1: Open Terminal
+
+STEP 2: Copy and paste this ENTIRE command:
+
+cd /Users/aadityasinha/code/Dashboard/dashboard && .venv/bin/pip install smartapi-python==1.4.8 pyotp==2.9.0 logzero==1.7.0 python-dotenv==1.0.0 && .venv/bin/python3 -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+STEP 3: Press Enter
+
+STEP 4: Wait for "Application startup complete"
+
+STEP 5: Open browser and go to:
+http://127.0.0.1:8000/dashboard
+
+STEP 6: Refresh the page (press F5 or Cmd+R)
+
+DONE! The error should be gone!
+
+═══════════════════════════════════════════════════════════════════════
+
+IF THAT DOESN'T WORK, try this instead:
+
+cd /Users/aadityasinha/code/Dashboard/dashboard
+.venv/bin/pip install smartapi-python pyotp logzero python-dotenv
+.venv/bin/python3 -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+═══════════════════════════════════════════════════════════════════════
+
+WHAT THIS DOES:
+1. Goes to your project folder
+2. Installs 4 missing packages
+3. Starts the server
+4. Dashboard will work without errors
+
+═══════════════════════════════════════════════════════════════════════
+
+NEED HELP? Run this to see what's wrong:
+
+.venv/bin/python3 diagnose.py
+
+═══════════════════════════════════════════════════════════════════════

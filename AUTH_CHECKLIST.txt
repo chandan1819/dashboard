@@ -1,0 +1,120 @@
+╔══════════════════════════════════════════════════════════════════════╗
+║           🔐 AUTHENTICATION TROUBLESHOOTING CHECKLIST               ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+✅ GOOD NEWS: The broker integration is WORKING!
+   The error means it's trying to connect but credentials are wrong.
+
+═══════════════════════════════════════════════════════════════════════
+
+CHECKLIST - Verify Each Item:
+
+□ Do you have an Angel Broking trading account?
+  If NO → Open account at https://www.angelone.in/
+
+□ Have you enabled API access in your account?
+  If NO → Contact Angel Broking support
+
+□ Do you have an API Key?
+  Get from: https://smartapi.angelbroking.com/
+  
+□ Is your API Key activated?
+  Wait 10 minutes after generation
+
+□ Do you know your Client Code?
+  Example: A12345
+  Check your Angel Broking account
+
+□ Do you know your Trading PIN?
+  Usually 4-6 digits
+  Same as mobile app login
+
+□ Do you have the TOTP SECRET KEY?
+  ⚠️ NOT the 6-digit code!
+  ✅ The secret key (like: JBSWY3DPEHPK3PXP)
+  Get from mobile app settings
+
+═══════════════════════════════════════════════════════════════════════
+
+COMMON MISTAKES:
+
+❌ Using 6-digit TOTP code (123456)
+✅ Use secret key (JBSWY3DPEHPK3PXP)
+
+❌ Using account password
+✅ Use trading PIN
+
+❌ Wrong client code format
+✅ Should be like: A12345
+
+❌ API key not activated yet
+✅ Wait 10 minutes after generation
+
+═══════════════════════════════════════════════════════════════════════
+
+WHAT TO ENTER:
+
+API Key:        [Your API key from developer portal]
+Client Code:    [Your client ID, e.g., A12345]
+Password:       [Your trading PIN, e.g., 1234]
+TOTP Token:     [Secret key, e.g., JBSWY3DPEHPK3PXP]
+
+═══════════════════════════════════════════════════════════════════════
+
+HOW TO GET TOTP SECRET:
+
+1. Open Angel Broking mobile app
+2. Go to Settings
+3. Find "TOTP" or "2FA" section
+4. Enable TOTP
+5. You'll see a QR code AND a text string
+6. Copy the TEXT STRING (not the 6-digit code!)
+7. That's your TOTP secret
+
+═══════════════════════════════════════════════════════════════════════
+
+IF YOU DON'T HAVE CREDENTIALS YET:
+
+You can still use the dashboard to:
+✅ View all trading signals
+✅ See entry/exit prices
+✅ Monitor strategies
+✅ Run backtests
+
+Just don't click "Connect Broker" until you have valid credentials.
+
+═══════════════════════════════════════════════════════════════════════
+
+TESTING:
+
+Once you have all credentials:
+
+1. Open: http://127.0.0.1:8000/dashboard
+2. Click "Connect Broker"
+3. Enter all 4 credentials
+4. Click "Connect"
+
+If it works: ✅ "Successfully connected!"
+If it fails: ❌ Check credentials again
+
+═══════════════════════════════════════════════════════════════════════
+
+NEED HELP?
+
+Read: AUTHENTICATION_GUIDE.md (detailed guide)
+Read: ANGEL_BROKING_SETUP.md (setup instructions)
+
+Contact Angel Broking: https://www.angelone.in/contact-us
+
+═══════════════════════════════════════════════════════════════════════
+
+SUMMARY:
+
+✅ System is working correctly
+✅ Broker integration is enabled
+❌ Credentials need to be verified
+
+The authentication error is NORMAL if credentials are wrong.
+Get valid credentials and try again!
+
+═══════════════════════════════════════════════════════════════════════

@@ -6,14 +6,49 @@
   <title>NSE Trading Assistant - Live Dashboard</title>
   <style>
     body { font-family: Arial, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; }
-    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
     h1 { margin: 0 0 6px 0; font-size: 24px; }
     .sub { color: #94a3b8; margin-bottom: 18px; }
+    
+    /* Broker Status Bar */
+    .broker-status { 
+      background: #1e293b; 
+      border-radius: 10px; 
+      padding: 15px; 
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .status-item { display: flex; align-items: center; gap: 8px; }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .status-dot.connected { background: #22c55e; }
+    .status-dot.disconnected { background: #ef4444; }
+    .btn { 
+      padding: 8px 16px; 
+      border: none; 
+      border-radius: 6px; 
+      cursor: pointer; 
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: #3b82f6; color: white; }
+    .btn-success { background: #22c55e; color: white; }
+    .btn-danger { background: #ef4444; color: white; }
+    .btn-secondary { background: #64748b; color: white; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    
     .summary { display: grid; grid-template-columns: repeat(4, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .card { background: #1e293b; border-radius: 10px; padding: 12px; }
     .label { font-size: 12px; color: #94a3b8; text-transform: uppercase; }
     .value { font-size: 22px; margin-top: 6px; font-weight: bold; }
     .suggestions { font-size: 14px; line-height: 1.5; }
+    
     table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 10px; overflow: hidden; }
     th, td { padding: 10px; text-align: left; border-bottom: 1px solid #334155; font-size: 14px; }
     th { background: #334155; color: #f8fafc; }
@@ -22,17 +57,134 @@
     .buy { background: rgba(34,197,94,0.15); color: #22c55e; }
     .sell { background: rgba(239,68,68,0.15); color: #ef4444; }
     .muted { color: #94a3b8; }
+    
+    /* Section headers */
+    h2, h3 { color: #f8fafc; }
+    
+    /* Scrollable tables for mobile */
+    .table-container { overflow-x: auto; }
+    
+    /* Action buttons in table */
+    .action-btns { display: flex; gap: 6px; }
+    
+    /* Modal */
+    .modal { 
+      display: none; 
+      position: fixed; 
+      top: 0; 
+      left: 0; 
+      width: 100%; 
+      height: 100%; 
+      background: rgba(0,0,0,0.7); 
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal.show { display: flex; }
+    .modal-content { 
+      background: #1e293b; 
+      border-radius: 10px; 
+      padding: 24px; 
+      max-width: 500px; 
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      margin-bottom: 20px;
+    }
+    .modal-title { font-size: 20px; font-weight: bold; }
+    .close-btn { 
+      background: none; 
+      border: none; 
+      color: #94a3b8; 
+      font-size: 24px; 
+      cursor: pointer;
+      padding: 0;
+      width: 30px;
+      height: 30px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; margin-bottom: 6px; font-size: 14px; color: #94a3b8; }
+    .form-input { 
+      width: 100%; 
+      padding: 10px; 
+      background: #0f172a; 
+      border: 1px solid #334155; 
+      border-radius: 6px; 
+      color: #e2e8f0;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    .form-input:focus { outline: none; border-color: #3b82f6; }
+    .form-select { 
+      width: 100%; 
+      padding: 10px; 
+      background: #0f172a; 
+      border: 1px solid #334155; 
+      border-radius: 6px; 
+      color: #e2e8f0;
+      font-size: 14px;
+    }
+    .checkbox-group { display: flex; align-items: center; gap: 8px; }
+    .info-box { 
+      background: rgba(59,130,246,0.1); 
+      border: 1px solid rgba(59,130,246,0.3); 
+      border-radius: 6px; 
+      padding: 12px; 
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .warning-box { 
+      background: rgba(239,68,68,0.1); 
+      border: 1px solid rgba(239,68,68,0.3); 
+      border-radius: 6px; 
+      padding: 12px; 
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    
     @media (max-width: 900px) {
       .summary { grid-template-columns: repeat(2, minmax(140px, 1fr)); }
       table { font-size: 12px; }
       th, td { padding: 8px; }
+      .broker-status { flex-direction: column; align-items: stretch; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>📈 Live Signals Dashboard</h1>
-    <div class="sub">Auto refresh every 25s • Source: <code>/signals</code> • Last fetch: <span id="lastFetch">-</span></div>
+    <h1>📈 Live Trading Dashboard</h1>
+    <div class="sub">Auto refresh every 25s • Last fetch: <span id="lastFetch">-</span></div>
+
+    <!-- Broker Setup Banner (shown when packages not installed) -->
+    <div id="setupBanner" class="warning-box" style="display: none; margin-bottom: 18px;">
+      <strong>⚠️ Broker Integration Not Set Up</strong><br>
+      To enable live trading, install broker packages:<br>
+      <code style="background: rgba(0,0,0,0.3); padding: 4px 8px; border-radius: 4px; display: inline-block; margin-top: 8px;">
+        pip install smartapi-python pyotp logzero python-dotenv
+      </code><br>
+      <small style="margin-top: 8px; display: block;">You can still view signals without broker integration.</small>
+    </div>
+
+    <!-- Broker Status Bar -->
+    <div class="broker-status">
+      <div class="status-item">
+        <span class="status-dot disconnected" id="brokerStatusDot"></span>
+        <span id="brokerStatusText">Not Connected</span>
+      </div>
+      <div class="status-item">
+        <span id="brokerInfo" class="muted">-</span>
+      </div>
+      <div class="action-btns">
+        <button class="btn btn-primary btn-sm" onclick="showAuthModal()">🔐 Connect Broker</button>
+        <button class="btn btn-secondary btn-sm" id="refreshBtn" onclick="refreshSignals()">🔄 Refresh</button>
+        <button class="btn btn-success btn-sm" id="autoTradeBtn" onclick="showAutoTradeModal()" disabled>⚡ Auto Trade</button>
+      </div>
+    </div>
 
     <div class="summary">
       <div class="card"><div class="label">Total Signals</div><div id="totalSignals" class="value">0</div></div>
@@ -41,29 +193,258 @@
       <div class="card"><div class="label">Top 3 Suggestions</div><div id="topSuggestions" class="suggestions muted">No data yet</div></div>
     </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Symbol</th>
-          <th>Strategy</th>
-          <th>Direction</th>
-          <th>Entry</th>
-          <th>SL</th>
-          <th>Target</th>
-          <th>RR</th>
-          <th>Confidence</th>
-          <th>Note</th>
-          <th>Updated</th>
-        </tr>
-      </thead>
-      <tbody id="signalsBody">
-        <tr><td colspan="10" class="muted">Loading signals...</td></tr>
-      </tbody>
-    </table>
+    <div class="card" style="margin-bottom: 18px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h2 style="margin: 0; font-size: 18px;">📊 Trading Signals</h2>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Strategy</th>
+            <th>Direction</th>
+            <th>Entry</th>
+            <th>SL</th>
+            <th>Target</th>
+            <th>RR</th>
+            <th>Conf</th>
+            <th>Qty</th>
+            <th>Note</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="signalsBody">
+          <tr><td colspan="11" class="muted">Loading signals...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Broker Data Section -->
+    <div id="brokerDataSection" style="display: none;">
+      <h2 style="font-size: 18px; margin-bottom: 12px;">📈 Broker Account Data</h2>
+      
+      <!-- Funds Summary -->
+      <div class="summary" style="margin-bottom: 18px;">
+        <div class="card">
+          <div class="label">Available Funds</div>
+          <div id="availableFunds" class="value">-</div>
+        </div>
+        <div class="card">
+          <div class="label">Used Margin</div>
+          <div id="usedMargin" class="value">-</div>
+        </div>
+        <div class="card">
+          <div class="label">Open Positions</div>
+          <div id="openPositions" class="value">0</div>
+        </div>
+        <div class="card">
+          <div class="label">Today's Orders</div>
+          <div id="todayOrders" class="value">0</div>
+        </div>
+      </div>
+
+      <!-- Positions Table -->
+      <div class="card" style="margin-bottom: 18px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="margin: 0; font-size: 16px;">📊 Positions</h3>
+          <button class="btn btn-secondary btn-sm" onclick="refreshBrokerData()">🔄 Refresh</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th>Qty</th>
+              <th>Avg Price</th>
+              <th>LTP</th>
+              <th>P&L</th>
+              <th>P&L %</th>
+            </tr>
+          </thead>
+          <tbody id="positionsBody">
+            <tr><td colspan="6" class="muted">No positions</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Orders Table -->
+      <div class="card">
+        <h3 style="margin: 0 0 12px 0; font-size: 16px;">📋 Order Book</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Symbol</th>
+              <th>Type</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Order ID</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody">
+            <tr><td colspan="7" class="muted">No orders</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authentication Modal -->
+  <div id="authModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Connect to Angel Broking</h2>
+        <button class="close-btn" onclick="closeAuthModal()">&times;</button>
+      </div>
+      <div class="warning-box">
+        ⚠️ Your credentials are sent securely but not stored. You'll need to re-authenticate each session.
+      </div>
+      <form id="authForm" onsubmit="authenticateBroker(event)">
+        <div class="form-group">
+          <label class="form-label">API Key</label>
+          <input type="text" class="form-input" id="apiKey" required placeholder="Your Angel Broking API Key">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Client Code</label>
+          <input type="text" class="form-input" id="clientCode" required placeholder="e.g., A12345">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="password" required placeholder="Your trading PIN">
+        </div>
+        <div class="form-group">
+          <label class="form-label">TOTP Token</label>
+          <input type="text" class="form-input" id="totpToken" required placeholder="Enter 6-digit code from authenticator app">
+          <small class="muted">
+            <strong>Enter the 6-digit code from your Google Authenticator app</strong><br>
+            The code changes every 30 seconds. Enter the current code.<br>
+            <em>Note: The API Secret (UUID) is NOT the TOTP code!</em>
+          </small>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Connect</button>
+          <button type="button" class="btn btn-secondary" onclick="closeAuthModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Trade Execution Modal -->
+  <div id="tradeModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Execute Trade</h2>
+        <button class="close-btn" onclick="closeTradeModal()">&times;</button>
+      </div>
+      <div class="info-box" id="tradeInfo"></div>
+      <form id="tradeForm" onsubmit="executeTrade(event)">
+        <input type="hidden" id="tradeSignalData">
+        
+        <div class="form-group">
+          <label class="form-label">Product Type</label>
+          <select class="form-select" id="productType">
+            <option value="INTRADAY">INTRADAY (Square off by 3:30 PM)</option>
+            <option value="DELIVERY">DELIVERY (Hold overnight)</option>
+            <option value="MARGIN">MARGIN (Leverage trading)</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Order Type</label>
+          <select class="form-select" id="orderType">
+            <option value="LIMIT">LIMIT (At specified price)</option>
+            <option value="MARKET">MARKET (At current price)</option>
+          </select>
+        </div>
+        
+        <div class="form-group checkbox-group">
+          <input type="checkbox" id="useBracket" checked>
+          <label class="form-label" style="margin: 0;">Use Bracket Order (Auto SL & Target)</label>
+        </div>
+        
+        <div class="form-group checkbox-group">
+          <input type="checkbox" id="dryRun" checked>
+          <label class="form-label" style="margin: 0;">Dry Run (Test mode - no real order)</label>
+        </div>
+        
+        <div class="warning-box" id="liveWarning" style="display: none;">
+          🔴 <strong>LIVE TRADING MODE</strong><br>
+          This will place a REAL order with real money!
+        </div>
+        
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="submit" class="btn btn-success" style="flex: 1;" id="executeBtn">Execute Trade</button>
+          <button type="button" class="btn btn-secondary" onclick="closeTradeModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Auto Trade Modal -->
+  <div id="autoTradeModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Auto Trade Multiple Signals</h2>
+        <button class="close-btn" onclick="closeAutoTradeModal()">&times;</button>
+      </div>
+      <div class="warning-box">
+        ⚠️ This will execute multiple trades automatically based on your filters.
+      </div>
+      <form id="autoTradeForm" onsubmit="executeAutoTrade(event)">
+        <div class="form-group">
+          <label class="form-label">Max Orders</label>
+          <input type="number" class="form-input" id="maxOrders" value="5" min="1" max="20">
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Min Confidence (%)</label>
+          <input type="number" class="form-input" id="minConfidence" value="75" min="0" max="100" step="5">
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Product Type</label>
+          <select class="form-select" id="autoProductType">
+            <option value="INTRADAY">INTRADAY</option>
+            <option value="DELIVERY">DELIVERY</option>
+            <option value="MARGIN">MARGIN</option>
+          </select>
+        </div>
+        
+        <div class="form-group checkbox-group">
+          <input type="checkbox" id="autoDryRun" checked>
+          <label class="form-label" style="margin: 0;">Dry Run Mode</label>
+        </div>
+        
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="submit" class="btn btn-success" style="flex: 1;">Execute Auto Trade</button>
+          <button type="button" class="btn btn-secondary" onclick="closeAutoTradeModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script>
     const REFRESH_MS = 25000;
+    let currentSignals = [];
+    let isAuthenticated = false;
+    let brokerAvailable = false;
+
+    // Check broker availability on load
+    async function checkBrokerAvailability() {
+      try {
+        const res = await fetch('/broker/status');
+        const data = await res.json();
+        brokerAvailable = data.available;
+        
+        if (!brokerAvailable) {
+          document.getElementById('setupBanner').style.display = 'block';
+          document.getElementById('autoTradeBtn').disabled = true;
+          document.getElementById('autoTradeBtn').title = 'Install broker packages first';
+        }
+      } catch (e) {
+        console.error('Failed to check broker status:', e);
+      }
+    }
 
     function fmt(n, d = 2) {
       return Number.isFinite(Number(n)) ? Number(n).toFixed(d) : '-';
@@ -75,8 +456,36 @@
       return Number.isNaN(dt.getTime()) ? iso : dt.toLocaleString();
     }
 
+    function updateBrokerStatus(connected, info = '') {
+      isAuthenticated = connected;
+      const dot = document.getElementById('brokerStatusDot');
+      const text = document.getElementById('brokerStatusText');
+      const infoEl = document.getElementById('brokerInfo');
+      const autoTradeBtn = document.getElementById('autoTradeBtn');
+      const brokerDataSection = document.getElementById('brokerDataSection');
+      
+      if (connected) {
+        dot.className = 'status-dot connected';
+        text.textContent = 'Connected';
+        infoEl.textContent = info;
+        autoTradeBtn.disabled = false;
+        brokerDataSection.style.display = 'block';
+        
+        // Fetch broker data when connected
+        refreshBrokerData();
+      } else {
+        dot.className = 'status-dot disconnected';
+        text.textContent = 'Not Connected';
+        infoEl.textContent = '-';
+        autoTradeBtn.disabled = true;
+        brokerDataSection.style.display = 'none';
+      }
+    }
+
     function render(data) {
       const signals = Array.isArray(data?.signals) ? data.signals : [];
+      currentSignals = signals;
+      
       const buy = signals.filter(s => (s.direction || '').toUpperCase() === 'BUY').length;
       const sell = signals.filter(s => (s.direction || '').toUpperCase() === 'SELL').length;
 
@@ -84,27 +493,35 @@
       document.getElementById('buyCount').textContent = buy;
       document.getElementById('sellCount').textContent = sell;
 
-      const top3 = signals.slice(0, 3).map(s => `${s.symbol} ${s.direction} (${fmt(s.confidence, 1)}%)`);
+      const top3 = signals.slice(0, 3).map(s => `${s.symbol} ${s.direction} (${fmt(s.confidence * 100, 0)})`);
       document.getElementById('topSuggestions').textContent = top3.length ? top3.join(' • ') : 'No suggestions';
 
       const body = document.getElementById('signalsBody');
       if (!signals.length) {
-        body.innerHTML = '<tr><td colspan="10" class="muted">No signals available right now.</td></tr>';
+        body.innerHTML = '<tr><td colspan="11" class="muted">No signals available right now.</td></tr>';
       } else {
-        body.innerHTML = signals.map(s => {
+        body.innerHTML = signals.map((s, idx) => {
           const dir = (s.direction || '').toUpperCase();
           const badge = `<span class="badge ${dir === 'BUY' ? 'buy' : 'sell'}">${dir || '-'}</span>`;
+          const btnClass = dir === 'BUY' ? 'btn-success' : 'btn-danger';
+          const btnText = dir === 'BUY' ? '📈 Buy' : '📉 Sell';
+          
           return `<tr>
-            <td>${s.symbol || '-'}</td>
+            <td><strong>${s.symbol || '-'}</strong></td>
             <td>${s.strategy || '-'}</td>
             <td>${badge}</td>
-            <td>${fmt(s.entry)}</td>
-            <td>${fmt(s.stop_loss)}</td>
-            <td>${fmt(s.target)}</td>
-            <td>${fmt(s.rr)}</td>
-            <td>${fmt(s.confidence, 1)}%</td>
-            <td>${s.note || '-'}</td>
-            <td>${timeLabel(s.updated_at)}</td>
+            <td>₹${fmt(s.entry)}</td>
+            <td>₹${fmt(s.stop_loss)}</td>
+            <td>₹${fmt(s.target)}</td>
+            <td>${fmt(s.rr)}x</td>
+            <td>${fmt(s.confidence * 100, 0)}%</td>
+            <td>${s.position_size || '-'}</td>
+            <td class="muted" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">${s.note || '-'}</td>
+            <td>
+              <button class="btn ${btnClass} btn-sm" onclick="showTradeModal(${idx})" ${!isAuthenticated ? 'disabled' : ''}>
+                ${btnText}
+              </button>
+            </td>
           </tr>`;
         }).join('');
       }
@@ -119,10 +536,339 @@
         const data = await res.json();
         render(data);
       } catch (e) {
-        document.getElementById('signalsBody').innerHTML = `<tr><td colspan="10" class="muted">Failed to load data: ${e.message}</td></tr>`;
+        document.getElementById('signalsBody').innerHTML = `<tr><td colspan="11" class="muted">Failed to load data: ${e.message}</td></tr>`;
       }
     }
 
+    // Modal functions
+    function showAuthModal() {
+      document.getElementById('authModal').classList.add('show');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.remove('show');
+    }
+
+    function showTradeModal(signalIndex) {
+      const signal = currentSignals[signalIndex];
+      if (!signal) return;
+      
+      document.getElementById('tradeSignalData').value = JSON.stringify(signal);
+      document.getElementById('tradeInfo').innerHTML = `
+        <strong>${signal.symbol}</strong> - ${signal.strategy}<br>
+        ${signal.direction} ${signal.position_size} shares @ ₹${fmt(signal.entry)}<br>
+        Stop Loss: ₹${fmt(signal.stop_loss)} | Target: ₹${fmt(signal.target)}<br>
+        Risk-Reward: ${fmt(signal.rr)}x | Confidence: ${fmt(signal.confidence * 100, 0)}%
+      `;
+      
+      document.getElementById('tradeModal').classList.add('show');
+      updateDryRunWarning();
+    }
+
+    function closeTradeModal() {
+      document.getElementById('tradeModal').classList.remove('show');
+    }
+
+    function showAutoTradeModal() {
+      document.getElementById('autoTradeModal').classList.add('show');
+    }
+
+    function closeAutoTradeModal() {
+      document.getElementById('autoTradeModal').classList.remove('show');
+    }
+
+    function updateDryRunWarning() {
+      const dryRun = document.getElementById('dryRun').checked;
+      const warning = document.getElementById('liveWarning');
+      const btn = document.getElementById('executeBtn');
+      
+      if (dryRun) {
+        warning.style.display = 'none';
+        btn.textContent = '🧪 Test Trade (Dry Run)';
+        btn.className = 'btn btn-primary';
+      } else {
+        warning.style.display = 'block';
+        btn.textContent = '🔴 Execute LIVE Trade';
+        btn.className = 'btn btn-danger';
+      }
+    }
+
+    document.getElementById('dryRun')?.addEventListener('change', updateDryRunWarning);
+
+    async function authenticateBroker(event) {
+      event.preventDefault();
+      
+      if (!brokerAvailable) {
+        alert('❌ Broker packages not installed!\n\nRun this command:\npip install smartapi-python pyotp logzero python-dotenv\n\nThen restart the server.');
+        return;
+      }
+      
+      const apiKey = document.getElementById('apiKey').value;
+      const clientCode = document.getElementById('clientCode').value;
+      const password = document.getElementById('password').value;
+      const totpToken = document.getElementById('totpToken').value;
+      
+      try {
+        const res = await fetch('/broker/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            api_key: apiKey,
+            client_code: clientCode,
+            password: password,
+            totp_token: totpToken
+          })
+        });
+        
+        const data = await res.json();
+        
+        if (data.status === 'success') {
+          updateBrokerStatus(true, data.profile?.name || 'Connected');
+          closeAuthModal();
+          alert('✅ Successfully connected to Angel Broking!');
+        } else {
+          alert('❌ Authentication failed: ' + (data.message || 'Unknown error'));
+        }
+      } catch (e) {
+        alert('❌ Error: ' + e.message);
+      }
+    }
+
+    async function executeTrade(event) {
+      event.preventDefault();
+      
+      if (!brokerAvailable) {
+        alert('❌ Broker packages not installed! Install them first and restart the server.');
+        return;
+      }
+      
+      if (!isAuthenticated) {
+        alert('❌ Please connect to broker first!');
+        return;
+      }
+      
+      const signalData = JSON.parse(document.getElementById('tradeSignalData').value);
+      const productType = document.getElementById('productType').value;
+      const orderType = document.getElementById('orderType').value;
+      const useBracket = document.getElementById('useBracket').checked;
+      const dryRun = document.getElementById('dryRun').checked;
+      
+      if (!dryRun && !confirm('⚠️ Are you sure you want to place a LIVE order?')) {
+        return;
+      }
+      
+      try {
+        // Use the new place-order endpoint for individual orders
+        const res = await fetch('/broker/place-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            symbol: signalData.symbol,
+            strategy: signalData.strategy,
+            direction: signalData.direction,
+            entry: signalData.entry,
+            stop_loss: signalData.stop_loss,
+            target: signalData.target,
+            rr: signalData.rr,
+            confidence: signalData.confidence,
+            quantity: signalData.position_size,
+            risk_amount: signalData.risk_amount,
+            note: signalData.note,
+            product_type: productType,
+            order_type: orderType,
+            use_bracket: useBracket,
+            dry_run: dryRun
+          })
+        });
+        
+        const data = await res.json();
+        
+        if (data.status === 'success') {
+          const mode = dryRun ? '🧪 DRY RUN' : '✅ LIVE';
+          let message = `${mode}: Order placed successfully!\n\n`;
+          message += `Symbol: ${data.details.symbol}\n`;
+          message += `Direction: ${data.details.direction}\n`;
+          message += `Quantity: ${data.details.quantity}\n`;
+          message += `Entry: ₹${data.details.entry}\n`;
+          message += `Stop Loss: ₹${data.details.stop_loss}\n`;
+          message += `Target: ₹${data.details.target}\n`;
+          if (data.order_id) {
+            message += `\nOrder ID: ${data.order_id}`;
+          }
+          alert(message);
+          closeTradeModal();
+          
+          // Refresh positions and orders if live trade
+          if (!dryRun) {
+            setTimeout(refreshPositionsAndOrders, 2000);
+          }
+        } else {
+          alert('❌ Trade failed: ' + (data.message || 'Unknown error'));
+        }
+      } catch (e) {
+        alert('❌ Error: ' + e.message);
+      }
+    }
+    
+    async function refreshPositionsAndOrders() {
+      if (!isAuthenticated) return;
+      
+      try {
+        // Fetch positions
+        const posRes = await fetch('/broker/positions');
+        const posData = await posRes.json();
+        console.log('Positions:', posData);
+        
+        // Fetch orders
+        const ordRes = await fetch('/broker/orders');
+        const ordData = await ordRes.json();
+        console.log('Orders:', ordData);
+        
+        // Fetch funds
+        const fundRes = await fetch('/broker/funds');
+        const fundData = await fundRes.json();
+        console.log('Funds:', fundData);
+        
+        // Update UI
+        updateBrokerDataUI(posData, ordData, fundData);
+      } catch (e) {
+        console.error('Failed to refresh broker data:', e);
+      }
+    }
+    
+    async function refreshBrokerData() {
+      await refreshPositionsAndOrders();
+    }
+    
+    function updateBrokerDataUI(posData, ordData, fundData) {
+      // Update funds
+      if (fundData && fundData.funds) {
+        const funds = fundData.funds;
+        const availableCash = funds.availablecash || funds.net || 0;
+        const usedMargin = funds.m2munrealized || 0;
+        
+        document.getElementById('availableFunds').textContent = '₹' + fmt(availableCash, 0);
+        document.getElementById('usedMargin').textContent = '₹' + fmt(Math.abs(usedMargin), 0);
+      }
+      
+      // Update positions
+      const positionsBody = document.getElementById('positionsBody');
+      if (posData && posData.positions && posData.positions.length > 0) {
+        const positions = posData.positions;
+        document.getElementById('openPositions').textContent = positions.length;
+        
+        positionsBody.innerHTML = positions.map(pos => {
+          const qty = parseInt(pos.netqty || 0);
+          if (qty === 0) return '';
+          
+          const avgPrice = parseFloat(pos.avgprice || 0);
+          const ltp = parseFloat(pos.ltp || pos.close || 0);
+          const pnl = parseFloat(pos.pnl || 0);
+          const pnlPct = avgPrice > 0 ? ((ltp - avgPrice) / avgPrice * 100) : 0;
+          const pnlClass = pnl >= 0 ? 'buy' : 'sell';
+          
+          return `<tr>
+            <td><strong>${pos.tradingsymbol || pos.symbol}</strong></td>
+            <td>${qty}</td>
+            <td>₹${fmt(avgPrice)}</td>
+            <td>₹${fmt(ltp)}</td>
+            <td class="${pnlClass}">₹${fmt(pnl)}</td>
+            <td class="${pnlClass}">${fmt(pnlPct, 2)}%</td>
+          </tr>`;
+        }).filter(row => row).join('');
+        
+        if (!positionsBody.innerHTML.trim()) {
+          positionsBody.innerHTML = '<tr><td colspan="6" class="muted">No open positions</td></tr>';
+        }
+      } else {
+        document.getElementById('openPositions').textContent = '0';
+        positionsBody.innerHTML = '<tr><td colspan="6" class="muted">No open positions</td></tr>';
+      }
+      
+      // Update orders
+      const ordersBody = document.getElementById('ordersBody');
+      if (ordData && ordData.orders && ordData.orders.length > 0) {
+        const orders = ordData.orders;
+        document.getElementById('todayOrders').textContent = orders.length;
+        
+        ordersBody.innerHTML = orders.slice(0, 20).map(order => {
+          const status = order.status || order.orderstatus || '-';
+          const statusClass = status.toLowerCase().includes('complete') ? 'buy' : 
+                             status.toLowerCase().includes('reject') ? 'sell' : '';
+          
+          const time = order.ordertime || order.updatetime || '-';
+          const symbol = order.tradingsymbol || order.symbol || '-';
+          const transType = order.transactiontype || order.transaction_type || '-';
+          const qty = order.quantity || order.qty || '-';
+          const price = order.price || order.averageprice || '-';
+          const orderId = order.orderid || order.order_id || '-';
+          
+          return `<tr>
+            <td>${time}</td>
+            <td><strong>${symbol}</strong></td>
+            <td><span class="badge ${transType === 'BUY' ? 'buy' : 'sell'}">${transType}</span></td>
+            <td>${qty}</td>
+            <td>₹${typeof price === 'number' ? fmt(price) : price}</td>
+            <td><span class="badge ${statusClass}">${status}</span></td>
+            <td class="muted" style="font-size: 11px;">${orderId}</td>
+          </tr>`;
+        }).join('');
+      } else {
+        document.getElementById('todayOrders').textContent = '0';
+        ordersBody.innerHTML = '<tr><td colspan="7" class="muted">No orders today</td></tr>';
+      }
+    }
+
+    async function executeAutoTrade(event) {
+      event.preventDefault();
+      
+      if (!brokerAvailable) {
+        alert('❌ Broker packages not installed! Install them first and restart the server.');
+        return;
+      }
+      
+      if (!isAuthenticated) {
+        alert('❌ Please connect to broker first!');
+        return;
+      }
+      
+      const maxOrders = parseInt(document.getElementById('maxOrders').value);
+      const minConfidence = parseFloat(document.getElementById('minConfidence').value) / 100;
+      const productType = document.getElementById('autoProductType').value;
+      const dryRun = document.getElementById('autoDryRun').checked;
+      
+      if (!dryRun && !confirm(`⚠️ Are you sure you want to place up to ${maxOrders} LIVE orders?`)) {
+        return;
+      }
+      
+      try {
+        const res = await fetch('/broker/execute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            max_orders: maxOrders,
+            min_confidence: minConfidence,
+            product_type: productType,
+            dry_run: dryRun
+          })
+        });
+        
+        const data = await res.json();
+        
+        if (data.status === 'success') {
+          const mode = dryRun ? 'DRY RUN' : 'LIVE';
+          alert(`✅ ${mode}: Auto trade completed!\n\nSignals generated: ${data.signals_generated}\nOrders placed: ${data.orders_placed}`);
+          closeAutoTradeModal();
+        } else {
+          alert('❌ Auto trade failed: ' + (data.message || 'Unknown error'));
+        }
+      } catch (e) {
+        alert('❌ Error: ' + e.message);
+      }
+    }
+
+    // Initialize
+    checkBrokerAvailability();
     refreshSignals();
     setInterval(refreshSignals, REFRESH_MS);
   </script>

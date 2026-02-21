@@ -1,0 +1,96 @@
+╔══════════════════════════════════════════════════════════════════════╗
+║                  🔑 TOTP SECRET IS WRONG                            ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+I FOUND THE PROBLEM!
+
+Angel Broking Error: "Invalid totp" (Error code: AB1050)
+
+═══════════════════════════════════════════════════════════════════════
+
+YOUR CREDENTIALS:
+
+✅ API Key: new09Trading (CORRECT)
+✅ Client Code: C206498 (CORRECT)
+✅ Password: 1819 (CORRECT)
+❌ TOTP Secret: RxpKLJqx (WRONG - TOO SHORT!)
+
+═══════════════════════════════════════════════════════════════════════
+
+THE PROBLEM:
+
+The TOTP secret "RxpKLJqx" is too short (only 8 characters).
+
+A valid TOTP secret should be 16-32 characters long and look like:
+- JBSWY3DPEHPK3PXP
+- MFRGGZDFMZTWQ2LK
+- GEZDGNBVGY3TQOJQ
+
+═══════════════════════════════════════════════════════════════════════
+
+HOW TO GET THE CORRECT TOTP SECRET:
+
+1. Open Angel Broking Mobile App
+2. Go to Settings → Security
+3. Find "TOTP" or "2FA" section
+4. Enable TOTP (if not enabled)
+5. You'll see a QR code
+6. Below the QR code, there's a text string
+7. Copy that ENTIRE string - that's your TOTP secret!
+
+It should look like: JBSWY3DPEHPK3PXP (16-32 characters)
+
+═══════════════════════════════════════════════════════════════════════
+
+WHAT NOT TO USE:
+
+❌ Don't use the 6-digit code (321981)
+❌ Don't use "RxpKLJqx" (too short)
+❌ Don't use your password
+
+✅ Use the SECRET KEY from the app (16-32 characters)
+
+═══════════════════════════════════════════════════════════════════════
+
+ONCE YOU HAVE THE CORRECT SECRET:
+
+1. Open: http://127.0.0.1:8000/dashboard
+2. Click "Connect Broker"
+3. Enter:
+   - API Key: new09Trading
+   - Client Code: C206498
+   - Password: 1819
+   - TOTP Token: [YOUR_CORRECT_SECRET_HERE]
+4. Click "Connect"
+
+═══════════════════════════════════════════════════════════════════════
+
+TEST YOUR SECRET:
+
+Edit test_auth.py and change the TOTP_SECRET line:
+
+TOTP_SECRET = "YOUR_CORRECT_SECRET_HERE"
+
+Then run:
+.venv/bin/python3 test_auth.py
+
+If it says "✅ SUCCESS!", your secret is correct!
+
+═══════════════════════════════════════════════════════════════════════
+
+READ THIS FOR DETAILS:
+
+📄 GET_TOTP_SECRET.md - Complete guide to get TOTP secret
+
+═══════════════════════════════════════════════════════════════════════
+
+SUMMARY:
+
+✅ Everything else is working
+✅ Your API key, client code, and password are correct
+❌ Only the TOTP secret is wrong
+🔑 Get the correct TOTP secret from Angel Broking app
+
+Once you have the correct TOTP secret, authentication will work!
+
+═══════════════════════════════════════════════════════════════════════

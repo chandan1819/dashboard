@@ -1,0 +1,68 @@
+╔══════════════════════════════════════════════════════════════╗
+║                                                              ║
+║     🔧 FIX: Broker Order Book Not Showing                   ║
+║                                                              ║
+╚══════════════════════════════════════════════════════════════╝
+
+❌ PROBLEM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Authentication failing with "Invalid totp"
+Using API Secret instead of TOTP code
+Order book not appearing
+
+✅ SOLUTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Use 6-digit TOTP code from your authenticator app
+
+📱 STEP 1: GET TOTP CODE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Open Google Authenticator app
+2. Find "Angel Broking" or "Angel One"
+3. Note the 6-digit code (e.g., 123456)
+4. Code changes every 30 seconds!
+
+🧪 STEP 2: TEST IT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+.venv/bin/python3 test_with_totp_code.py
+
+Enter the 6-digit code when prompted
+Should say "✅ AUTHENTICATION SUCCESSFUL"
+
+🌐 STEP 3: USE IN DASHBOARD
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Open: http://localhost:8000/dashboard
+2. Click: "🔐 Connect Broker"
+3. Enter:
+   API Key: RxpKLJqx
+   Client Code: C206498
+   Password: 1819
+   TOTP Token: 123456  ← 6-digit code from app!
+4. Click "Connect"
+
+✅ RESULT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+● Green "Connected" status
+📊 Broker data section appears
+📈 Positions with P&L
+�� Order book with today's orders
+💰 Funds summary
+
+⚠️  IMPORTANT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+❌ DON'T use: 3df80cc7-8586-482d-a19e-7befb037383e
+   (This is API Secret, not TOTP!)
+
+✅ DO use: 123456
+   (6-digit code from authenticator app)
+
+⏱️  Code expires every 30 seconds
+🔄 Get fresh code if it fails
+
+📖 MORE INFO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FIX_AUTHENTICATION.md - Complete guide
+GET_TOTP_SECRET_NOW.md - How to get TOTP secret
+
+🎯 TL;DR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Open authenticator app → Get 6-digit code → Use in dashboard
